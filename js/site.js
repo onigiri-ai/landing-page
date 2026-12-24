@@ -1,4 +1,4 @@
-// onigiri.ai landing page: the lantern hero, the scroll story and the small touches. No libraries.
+// onigiri.ai landing page: the lantern hero, the three goes you can play and the small touches. No libraries.
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const coarse = matchMedia('(pointer: coarse)').matches;
@@ -191,75 +191,94 @@
   size();
   wake();
 
-  /* ---------- The sketch: the studio's own page, loaded on the press ---------- */
-  const stage = document.querySelector('.sketch-stage');
-  if (stage) {
-    const go = stage.querySelector('button');
-    const sliders = document.querySelector('.sketch-side .sliders');
-    let frameEl = null;
-    const post = (m) => frameEl && frameEl.contentWindow.postMessage(m, '*');
-    const focusIt = () => { if (frameEl) { frameEl.focus(); post({ type: 'focus' }); } };
-    go.addEventListener('click', () => {
-      go.remove();
-      frameEl = Object.assign(document.createElement('iframe'), { src: 'sketch/index.html', title: 'A Quiet Lantern, a playable sketch' });
-      stage.querySelector('img').replaceWith(frameEl);
-      // off screen it waits
-      new IntersectionObserver(([en]) => post({ type: en.isIntersecting ? 'resume' : 'pause' })).observe(stage);
+  /* ---------- Three goes at one idea: each is a page of its own, loaded when its turn comes ---------- */
+  const stage = document.querySelector('.stage');
+  const screen = stage.querySelector('.screen');
+  const sliders = stage.querySelector('.sliders');
+  const caption = document.querySelector('.caption');
+  const rounds = [...document.querySelectorAll('.round')];
+  // The finished game needs a screen of its own on a phone.
+  const small = () => coarse && innerWidth < 960;
+  let frameEl = null, inView = false, wanted = false;
+  const post = (m) => frameEl && frameEl.contentWindow.postMessage(m, '*');
+  const focusIt = () => { if (frameEl) { frameEl.focus(); post({ type: 'focus' }); } };
+
+  const load = (round, pressed) => {
+    const painted = round === rounds[2];
+    stage.classList.toggle('painted', painted);
+    stage.setAttribute('aria-labelledby', round.id);
+    rounds.forEach((r) => { r.setAttribute('aria-selected', String(r === round)); r.tabIndex = r === round ? 0 : -1; });
+    // On a small screen the words of the go on show stand under the three buttons.
+    caption.replaceChildren(...[...round.querySelectorAll('.said, .cost')].map((x) => x.cloneNode(true)));
+    sliders.replaceChildren();
+    frameEl = null;
+    if (painted && small()) {
+      const a = Object.assign(document.createElement('a'), { className: 'open', href: round.dataset.src });
+      a.innerHTML = '<img src="images/game/play-1.webp" alt=""><span class="btn btn-warm">Play the game</span>';
+      screen.replaceChildren(a);
+      return;
+    }
+    // Whoever asks for less motion presses first: nothing plays by itself.
+    if (reduce && !pressed) {
+      const d = Object.assign(document.createElement('div'), { className: 'open' });
+      d.innerHTML = `<img src="${painted ? 'images/game/play-1.webp' : 'images/game/first-go.webp'}" alt=""><button class="btn btn-warm" type="button">Play</button>`;
+      d.querySelector('button').addEventListener('click', () => load(round, true));
+      screen.replaceChildren(d);
+      return;
+    }
+    const f = Object.assign(document.createElement('iframe'), { src: round.dataset.src, title: round.dataset.title, allow: 'autoplay; fullscreen; gamepad' });
+    f.addEventListener('load', () => { f.classList.add('on'); if (pressed) focusIt(); });
+    frameEl = f;
+    screen.replaceChildren(f);
+  };
+  rounds.forEach((r, i) => {
+    r.addEventListener('click', () => { wanted = true; load(r, true); });
+    r.addEventListener('keydown', (e) => {
+      const to = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (!to) return;
+      e.preventDefault();
+      const next = rounds[(i + to + rounds.length) % rounds.length];
+      load(next, false); next.focus();
     });
-    addEventListener('message', (e) => {
-      if (!frameEl || e.source !== frameEl.contentWindow || !e.data || e.data.type !== 'ready') return;
-      const { about, values } = e.data;
-      sliders.replaceChildren(...Object.entries(about.sliders || {}).map(([key, o]) => {
-        const row = document.createElement('label');
-        const out = document.createElement('output');
-        const input = Object.assign(document.createElement('input'), { type: 'range', min: o.min, max: o.max, step: o.step || 0.01, value: values[key] });
-        const show = () => { out.textContent = `${+(+input.value).toFixed(2)}${o.unit ? ` ${o.unit}` : ''}`; };
-        input.addEventListener('input', () => { show(); post({ type: 'set', key, value: +input.value }); });
-        input.addEventListener('change', focusIt);
-        show();
-        row.append(o.label, out, input);
-        return row;
-      }));
-      sliders.hidden = false;
-      focusIt();
-    });
-  }
+  });
+  // The first go starts by itself as it comes into view, quietly, played by its own demo until somebody takes over.
+  new IntersectionObserver(([en]) => {
+    inView = en.isIntersecting;
+    if (inView && !wanted) { wanted = true; load(rounds[0], false); return; }
+    post({ type: inView ? 'resume' : 'pause' });
+    if (!inView && frameEl) {
+      try {
+        const d = frameEl.contentDocument;
+        if (d.querySelector('#night-view:not([hidden])') && d.querySelector('#menus[hidden]')) d.querySelector('#pause').click();
+      } catch { /* the page may not look inside: the game pauses by itself when it is left */ }
+    }
+  }, { threshold: 0.15 }).observe(screen);
+  addEventListener('message', (e) => {
+    if (!frameEl || e.source !== frameEl.contentWindow || !e.data) return;
+    if (e.data.type === 'started') { post({ type: 'mute', on: false }); return; }
+    if (e.data.type !== 'ready') return;
+    post({ type: 'mute', on: true });
+    const { about, values } = e.data;
+    sliders.replaceChildren(...Object.entries(about.sliders || {}).map(([key, o]) => {
+      const row = document.createElement('label');
+      const out = document.createElement('output');
+      const input = Object.assign(document.createElement('input'), { type: 'range', min: o.min, max: o.max, step: o.step || 0.01, value: values[key] });
+      const show = () => { out.textContent = `${+(+input.value).toFixed(2)}${o.unit ? ` ${o.unit}` : ''}`; };
+      input.addEventListener('input', () => { show(); post({ type: 'set', key, value: +input.value }); });
+      input.addEventListener('change', focusIt);
+      show();
+      row.append(o.label, out, input);
+      return row;
+    }));
+  });
 
   /* ---------- Scroll reveals ---------- */
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
   document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
 
-  /* ---------- Story: the sticky frame follows the step in view ---------- */
-  const steps = [...document.querySelectorAll('.story-step')];
-  const shots = [...document.querySelectorAll('.stage-shots img')];
-  const dots = [...document.querySelectorAll('.stage-dots i')];
-  const label = document.querySelector('.frame .bar span');
-  const show = (i) => {
-    steps.forEach((s, j) => s.classList.toggle('active', j === i));
-    shots.forEach((s, j) => s.classList.toggle('on', j === i));
-    dots.forEach((s, j) => s.classList.toggle('on', j === i));
-    if (label && steps[i]) label.textContent = steps[i].dataset.label || '';
-  };
-  const sio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) show(steps.indexOf(e.target)); }), { rootMargin: '-45% 0px -45% 0px' });
-  steps.forEach((s) => sio.observe(s));
-  show(0);
-
-  /* ---------- A warm light follows the pointer over a card ---------- */
-  if (!reduce && !coarse) {
-    document.querySelectorAll('.tile').forEach((t) => t.addEventListener('pointermove', (e) => {
-      const r = t.getBoundingClientRect();
-      t.style.setProperty('--mx', `${e.clientX - r.left}px`); t.style.setProperty('--my', `${e.clientY - r.top}px`);
-    }));
-  }
-
   /* ---------- Download: point at the visitor's own system ---------- */
   const ua = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent;
   const os = /mac/i.test(ua) ? 'macos' : /win/i.test(ua) ? 'windows' : /linux|x11/i.test(ua) && !/android/i.test(navigator.userAgent) ? 'linux' : '';
-  const names = { macos: 'macOS', windows: 'Windows', linux: 'Linux' };
-  if (os) {
-    const card = document.querySelector(`.platform[data-os="${os}"]`);
-    if (card) card.classList.add('yours');
-    const main = document.querySelector('[data-download-main]');
-    if (main && !coarse) main.lastChild.textContent = ` Download for ${names[os]}`;
-  }
+  const mine = os && document.querySelector(`.get .btn[data-os="${os}"]`);
+  if (mine) mine.classList.add('yours');
 })();
