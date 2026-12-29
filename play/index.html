@@ -2,47 +2,52 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <meta name="robots" content="noindex" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <script>
+      const query = new URLSearchParams(location.search)
+      if(query.has('postcard') || query.get('start')==='postcard')document.documentElement.classList.add('postcard','framed')
+    </script>
     <title>Thistle and the Fog</title>
-    <style>:root{--bg:Canvas;--fg:CanvasText;--z-game:0;--z-hud:10;--z-splash:20}@font-face{font-family:Inter;src:url(fonts/inter-regular.woff2)format("woff2");font-weight:400;font-style:normal;font-display:swap}html{font-size:clamp(16px,2.6vmin,56px)}html,body{background:var(--bg);height:100%;color:var(--fg);margin:0;font-family:Inter,system-ui,sans-serif;line-height:1.3;overflow:hidden}#game{z-index:var(--z-game);position:absolute;inset:0}[hidden]{display:none!important}#game{touch-action:none}.overlay{z-index:var(--z-hud);pointer-events:none;inset:max(.65rem, env(safe-area-inset-top)) max(.75rem, env(safe-area-inset-right)) max(.65rem, env(safe-area-inset-bottom)) max(.75rem, env(safe-area-inset-left));position:absolute}.overlay button,.overlay input,.card{pointer-events:auto}button,.chip,.card{border:1px solid var(--panel-border);background:var(--panel);color:var(--fg);border-radius:.55rem}button{min-width:max(44px,2.4rem);min-height:max(44px,2.4rem);font:inherit;cursor:pointer;padding:0 .75rem}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent);font-weight:700}#fullscreen{position:absolute;top:0;right:0}#title-view{text-align:center}#title-name{color:var(--fg);text-shadow:0 .05em .25em var(--title-shade), 0 .1em .5em var(--title-shade);margin:.35em 0 0;font:500 clamp(2.2rem,6.3vw,5.5rem)/1.08 Georgia,serif}#start{white-space:nowrap;padding-inline:1.6rem;position:absolute;top:67%;left:47%;translate:-50% -50%}#top,#bottom{justify-content:space-between;align-items:flex-start;gap:.35rem;display:flex}#top{padding-right:max(51px,2.9rem)}#bottom{align-items:flex-end;position:absolute;bottom:0;left:0;right:0}.readings,.tools{align-items:center;gap:.35rem;display:flex}.chip{font-variant-numeric:tabular-nums;white-space:nowrap;padding:.4rem .65rem}#clock{text-align:center;min-width:4.4ch}#notice{white-space:normal;max-width:22ch}#keys{font-size:.85rem}#menus{background:var(--veil);pointer-events:auto;place-items:center;display:grid;inset:0}.card{text-align:center;box-sizing:border-box;gap:.5rem;width:min(17rem,87vw);max-height:88vh;padding:.8rem;display:grid;overflow:auto}.card h2{margin:.1rem 0;font-family:Georgia,serif;font-weight:500}.card label{align-items:center;gap:.5rem;padding:.2rem 0;display:flex}.card input{min-width:0;min-height:44px;accent-color:var(--accent);flex:1}@media (pointer:coarse),(max-width:600px){#keys{display:none}}@media (max-width:570px){#top{padding-right:0}#hud:has(#night-view:not([hidden])) #fullscreen{display:none}}#splash{background:var(--bg);z-index:var(--z-splash);place-items:center;transition:opacity .2s;display:grid;position:absolute;inset:0}#splash[hidden]{display:none}#splash p{opacity:.8;margin:0}#retry{min-height:max(44px,2.4rem);font:inherit;margin-top:.75rem;padding:0 1rem}@media (prefers-reduced-motion:reduce){#splash{transition:none}}</style>
-    <script type="module" crossorigin src="./assets/index-B7s0MOCG.js"></script>
+    <style>:root{--bg:Canvas;--fg:CanvasText;--z-game:0;--z-hud:10;--z-splash:20}@font-face{font-family:Inter;src:url(fonts/inter-regular.woff2)format("woff2");font-weight:400;font-style:normal;font-display:swap}html{font-size:clamp(16px,2.6vmin,56px)}html,body{background:var(--bg);height:100%;color:var(--fg);margin:0;font-family:Inter,system-ui,sans-serif;line-height:1.3;overflow:hidden}#game{z-index:var(--z-game);position:absolute;inset:0}[hidden]{display:none!important}#game{touch-action:none}.postcard #game,.postcard canvas{touch-action:pan-y pinch-zoom!important}.postcard #hud,.postcard #splash{display:none}#leave-menu{background:var(--veil);pointer-events:auto;place-items:center;display:grid;inset:0}#memory{pointer-events:none;z-index:15;width:100%;height:100%;position:absolute;inset:0}.overlay{z-index:var(--z-hud);pointer-events:none;inset:max(.65rem, env(safe-area-inset-top)) max(.75rem, env(safe-area-inset-right)) max(.65rem, env(safe-area-inset-bottom)) max(.75rem, env(safe-area-inset-left));position:absolute}.overlay button,.overlay input,.card{pointer-events:auto}button,.chip,.card{border:1px solid var(--panel-border);background:var(--panel);color:var(--fg);border-radius:.55rem}button{min-width:max(44px,2.4rem);min-height:max(44px,2.4rem);font:inherit;cursor:pointer;padding:0 .75rem}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent);font-weight:700}#fullscreen{position:absolute;top:0;right:0}#title-view{text-align:center}#title-name{color:var(--fg);text-shadow:0 .05em .25em var(--title-shade), 0 .1em .5em var(--title-shade);margin:.35em 0 0;font:500 clamp(2.2rem,6.3vw,5.5rem)/1.08 Georgia,serif}#choices{flex-wrap:wrap;justify-content:center;gap:.55rem;width:92%;display:flex;position:absolute;top:73%;left:50%;translate:-50% -50%}#choices.morning{top:90%}#choices button,#chart button{border-radius:2rem;padding:.4rem 1.15rem;font:1.14rem Georgia,serif}#page,#chart{z-index:12;text-align:center;background:var(--panel);position:absolute;inset:0;overflow:hidden}#page{cursor:pointer;transform-origin:0;backface-visibility:hidden}#page img,#paper{object-fit:cover;width:100%;height:100%;position:absolute;inset:0}#page p{padding:max(5vh,env(safe-area-inset-top)) 3% 10vh;white-space:pre-line;background:linear-gradient(var(--title-shade), var(--veil) 68%,transparent);text-wrap:balance;text-shadow:0 .08rem .28rem var(--title-shade);margin:0;font:italic clamp(1rem,3.85vw,1.95rem)/1.28 Georgia,serif;position:relative}#paper{object-fit:fill}#island{width:43%;height:47%;position:absolute;top:30%;left:52%}.isle{justify-items:center;gap:.45rem;width:44%;display:grid;position:absolute;top:13%;left:3%}.isle+.isle{left:53%}#hillMap{object-fit:contain;width:25%;height:28%;position:absolute;top:34%;left:16%}#yardMap{object-fit:contain;width:26%;height:28%;position:absolute;top:34%;left:47%}#hillMap.sketch,#yardMap.sketch{filter:grayscale()contrast(1.6);mix-blend-mode:multiply;opacity:.6}.isle+.isle+.isle{top:58%;left:39%}div.isle+.isle+.isle+.isle{left:3%}#chart .isles{grid-template-columns:1fr 1fr;align-items:center;display:grid;position:absolute;inset:4% 3% 20%}#chart .isles .isle{gap:.18rem;width:auto;position:static}#chart .bells img{height:clamp(1rem,4.3vh,2.1rem)}#chart .isles .isle:nth-child(n+5) button{text-shadow:0 1px 4px var(--bg);background-position:50%;background-size:cover}#chart .isles button:disabled{filter:grayscale()}#chart .foot{bottom:3%;justify-content:center;gap:.6rem;display:flex;position:absolute;inset-inline:0}#chart .foot button{position:static;translate:none}#chart button:disabled{opacity:.73;cursor:default}#chartBack{left:50%;bottom:max(3%,env(safe-area-inset-bottom));position:absolute;translate:-50%}.bells{justify-content:center;gap:.45rem;display:flex}.bells img{vertical-align:middle;width:auto;height:2.1rem}.bells img.dim{filter:grayscale();opacity:.42}#chart .bells{background:var(--fg);border-radius:2rem;padding:0 .5rem}#awards{text-align:left;justify-content:start;gap:.1rem;font-size:.9rem;display:grid}#awards img{height:1.55rem;margin-right:.4rem}@media (max-aspect-ratio:1){#chart button{padding:.25rem .5rem;font-size:1rem}#paper{height:58%;top:21%}#island{height:27%;top:39%}#page p{padding-top:10vh;font-size:1.1rem}#page img{object-position:68% center}.framed #keys{top:16%;bottom:auto}.framed #fullscreen{top:auto;bottom:0}}@media (orientation:portrait){#choices,#choices.morning{flex-direction:column;width:min(80%,16rem);margin:1rem auto;position:static;translate:none}#title-name{font-size:clamp(1.5rem,8vw,3rem)}}@media (orientation:landscape){#choices,#choices.morning{flex-direction:column;width:min(43%,16rem);top:60%;left:27%}#title-name{font-size:min(10vh,6vw)}}@media (orientation:landscape) and (min-height:600px) and (max-aspect-ratio:3/2){#choices,#choices.morning{width:min(10rem,26vw);left:clamp(16%,50% - 34vh,24%)}}#keys{text-align:center;width:max-content;max-width:65vw;padding:.35rem .8rem;position:absolute;top:16%;left:50%;translate:-50%}#stats{white-space:pre-line;line-height:1.8}#menus{background:var(--veil);pointer-events:auto;place-items:center;display:grid;inset:0}.card{text-align:center;box-sizing:border-box;gap:.5rem;width:min(17rem,87vw);max-height:88vh;padding:.8rem;display:grid;overflow:auto}.card h2{margin:.1rem 0;font-family:Georgia,serif;font-weight:500}.card label{align-items:center;gap:.5rem;padding:.2rem 0;display:flex}.card input{min-width:0;min-height:44px;accent-color:var(--accent);flex:1}#splash{background:var(--bg);z-index:var(--z-splash);place-items:center;transition:opacity .2s;display:grid;position:absolute;inset:0}#splash[hidden]{display:none}#splash p{opacity:.8;margin:0}#retry{min-height:max(44px,2.4rem);font:inherit;margin-top:.75rem;padding:0 1rem}@media (prefers-reduced-motion:reduce){#splash{transition:none}}</style>
+    <script type="module" crossorigin src="./assets/index-D4s25EVK.js"></script>
   </head>
   <body>
     <div id="game"></div>
     <div id="hud" class="overlay">
       <section id="title-view">
         <h1 id="title-name"></h1>
-        <button id="start" class="primary" data-test="start" type="button"></button>
+        <div id="choices"><button id="go" data-test="go" type="button" class="primary" hidden></button><button id="start" class="primary" data-test="start" type="button"></button><button id="map" data-test="map" type="button" ></button></div>
       </section>
-      <section id="night-view" hidden>
-        <div id="top">
-          <div class="readings">
-            <span id="clock" class="chip" data-test="clock"></span>
-            <span id="lamp-count" class="chip" data-test="lamp-count"></span>
-          </div>
-          <button id="pause" data-test="pause" type="button"></button>
-        </div>
-        <div id="bottom">
-          <div>
-            <p id="notice" class="chip" role="status" hidden></p>
-            <div id="keys" class="chip"></div>
-          </div>
-          <div class="tools">
-            <button id="lantern" data-test="lantern" type="button"></button>
-            <button id="light" data-test="light" type="button"></button>
-          </div>
-        </div>
-      </section>
-      <button id="fullscreen" data-test="fullscreen" type="button">&#x26F6;</button>
+      <section id="night-view" hidden><div id="keys" class="chip"></div></section>
+      <button id="fullscreen" data-test="fullscreen" type="button" hidden>&#x26F6;</button>
     </div>
-    <div id="menus" class="overlay" hidden>
+    <section id="chart" hidden>
+      <img id="paper" alt=""><img id="island" alt="">
+      <img id="hillMap" alt=""><img id="yardMap" alt="">
+      <div class="isles"><div class="isle"><button id="quay" data-test="quay" type="button" ></button><div id="firstBells" class="bells"></div></div>
+      <div class="isle"><button id="market" data-test="market" type="button" ></button><div id="secondBells" class="bells"></div></div>
+      <div class="isle"><button id="yard" data-test="yard" type="button"></button><div id="thirdBells" class="bells"></div></div>
+      <div class="isle"><button id="hill" data-test="hill" type="button"></button><div id="fourthBells" class="bells"></div></div>
+      <div class="isle"><button id="lane" data-test="lane" type="button"></button><div id="fifthBells" class="bells"></div></div>
+      <div class="isle"><button id="rock" data-test="rock" type="button"></button><div id="sixthBells" class="bells"></div></div></div>
+      <div class="foot"><button id="long" data-test="long" type="button" hidden></button>
+      <button id="chartBack"  data-test="chartBack" type="button" ></button></div>
+    </section>
+    <section id="page" hidden data-test="page"><img id="painting" alt=""><p id="lines"></p></section>
+    <div id="menus"  class="overlay" hidden>
       <section class="card" role="dialog" aria-modal="true" aria-labelledby="menu-title">
         <h2 id="menu-title"></h2>
-        <button id="resume" class="primary" data-test="resume" type="button"></button>
-        <button id="restart" data-test="restart" type="button"></button>
+        <div id="stats"></div><div id="awards" class="bells"></div><button id="next" data-test="next" type="button" class="primary"></button>
+        <button id="restart" class="primary" data-test="restart" type="button"></button>
         <button id="back" data-test="back" type="button"></button>
         <label id="volume-row"><span id="volume-label"></span><input id="volume" data-test="volume" type="range" min="0" max="100" value="80" /></label>
+      </section>
+    </div>
+    <div id="leave-menu" class="overlay" hidden>
+      <section class="card" role="dialog" aria-modal="true" aria-labelledby="leave">
+        <button id="stay" class="primary" data-test="stay" type="button"></button>
+        <button id="leave" data-test="leave" type="button"></button>
       </section>
     </div>
     <div id="splash" data-test="splash">
@@ -52,8 +57,12 @@
       </div>
     </div>
     <script>
-      // T-06: the splash never hangs silently: 5 s "slow", 10 s "could not start" + Retry. main.js clears the timers on first frame.
+      // T-06: the splash never hangs silently: 5 s "slow", 10 s "could not start" + Retry. gameReady clears the timers.
       (function () {
+        if(document.documentElement.classList.contains('postcard')){
+          document.getElementById('splash').hidden=true;
+          return;
+        }
         var msg = document.getElementById('splash-msg'), retry = document.getElementById('retry');
         var slow = setTimeout(function () { msg.textContent = 'Still loading. The connection may be slow.'; }, 5000);
         var dead = setTimeout(function () { msg.textContent = 'The game could not start.'; retry.hidden = false; }, 10000);
