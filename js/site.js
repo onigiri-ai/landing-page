@@ -9,187 +9,64 @@
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  /* ---------- Hero: Thistle carries the lantern through the fog ----------
-     Performance: Thistle, the light beam and the glow move by transform only (each on its own layer, so no repaint and no
-     style recalculation). The fog is one soft picture stamped a few times on a half size canvas, with a hole cut where the
-     lantern is, and the sparks are one glow drawn once and stamped (no shadow blur). */
+  /* ---------- Hero: the game itself, as a living picture ----------
+     A still of the scene stands first, so there is something to see at once. The game loads behind it (play/?postcard) and melts in when
+     its first picture stands. "Have a go" turns that same picture into the game. The two talk by messages: the game says ready, started
+     and left, the page says play, postcard, pause and resume. */
   const hero = document.querySelector('.hero');
-  const scene = hero.querySelector('.scene');
-  const beam = scene.querySelector('.beam');
-  const beamImg = beam.querySelector('img');
-  const glow = scene.querySelector('.glow');
-  const thistle = hero.querySelector('.thistle');
-  const thistleImg = thistle.querySelector('img');
-  const canvas = scene.querySelector('canvas');
+  const living = hero.querySelector('.living');
+  const go = hero.querySelector('.go');
   const hint = hero.querySelector('.hero-hint');
-  const ctx = canvas.getContext('2d');
-  // Where the lantern hangs inside the sprite, as a share of its box.
-  const LANTERN = { x: 0.823, y: 0.604 };
-  const MAX_SPARKS = 60;
-  let W = 0, H = 0, R = 300, S = 150;
-  const target = { x: 0, y: 0 }, pos = { x: 0, y: 0 }, vel = { x: 0, y: 0 };
-  let lastMove = -1e9, visible = true, running = false;
-  const t0 = performance.now();
-  const HALF = 0.5; // the fog is soft, so half the pixels are plenty
-  const fog = new Image();
-  fog.src = 'images/game/fog.webp';
-  fog.onload = () => wake();
-  // Each bank of fog: where it is, how wide it is (both as shares of the hero), how fast it goes and how thick it is.
-  const banks = [[-0.2, 0.1, 0.62, 0.011, 0.55], [0.18, 0.5, 0.75, 0.007, 0.5], [0.5, 0.02, 0.6, 0.014, 0.4], [0.62, 0.55, 0.8, 0.009, 0.6], [0.95, 0.28, 0.66, 0.012, 0.55], [-0.5, 0.62, 0.7, 0.013, 0.6]]
-    .map(([x, y, w, v, a]) => ({ x, y, w, v, a }));
-  let clock = 0;
-  const sparks = [];
-  if (coarse) hero.classList.add('touch');
-
-  // The spark: drawn once, stamped many times.
-  const spark = document.createElement('canvas');
-  spark.width = spark.height = 32;
-  {
-    const g = spark.getContext('2d');
-    const grd = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-    grd.addColorStop(0, 'rgba(255, 246, 220, 1)');
-    grd.addColorStop(0.25, 'rgba(255, 210, 140, 0.9)');
-    grd.addColorStop(0.6, 'rgba(255, 150, 60, 0.25)');
-    grd.addColorStop(1, 'rgba(255, 140, 50, 0)');
-    g.fillStyle = grd;
-    g.fillRect(0, 0, 32, 32);
-  }
-
-  const size = () => {
-    const r = hero.getBoundingClientRect();
-    W = Math.round(r.width); H = Math.round(r.height);
-    canvas.width = Math.round(W * HALF); canvas.height = Math.round(H * HALF);
-    R = W < 800 ? 220 : 320;
-    S = thistle.offsetWidth || 210;
-    beam.style.width = beam.style.height = `${R * 2}px`;
-    glow.style.width = glow.style.height = `${R * 2.2}px`;
-    // The lit copy is the whole scene's size, slid against the beam so the two always line up.
-    beamImg.style.width = `${W}px`;
-    beamImg.style.height = `${H}px`;
-    // Stamp the spark once, invisibly, so its texture is ready before the first click.
-    ctx.globalAlpha = 0; ctx.drawImage(spark, 0, 0); ctx.globalAlpha = 1;
-    if (!pos.x) { pos.x = target.x = W * (W < 800 ? 0.68 : W < 1100 ? 0.7 : 0.66); pos.y = target.y = H * (W < 800 ? 0.79 : 0.72); }
+  const root = document.documentElement;
+  let game = null, ready = false, asked = false, seen = true;
+  const tell = (type) => game && game.contentWindow.postMessage({ type }, location.origin);
+  const open = () => {
+    if (game) return;
+    game = Object.assign(document.createElement('iframe'), { src: 'play/index.html?postcard', title: 'Thistle and the Fog', allow: 'autoplay; fullscreen; gamepad' });
+    game.tabIndex = -1;
+    living.append(game);
   };
-
-  const lantern = () => ({ x: pos.x + S * (LANTERN.x - 0.5), y: pos.y + S * (LANTERN.y - 0.5) });
-
-  hero.addEventListener('pointermove', (e) => {
-    const r = hero.getBoundingClientRect();
-    target.x = e.clientX - r.left; target.y = e.clientY - r.top;
-    lastMove = performance.now();
-    if (hint && !hint.classList.contains('gone')) setTimeout(() => hint.classList.add('gone'), 1600);
-    wake();
+  const play = () => {
+    asked = false;
+    go.classList.remove('waits');
+    scrollTo({ top: 0, behavior: 'instant' });
+    root.classList.add('playing');
+    game.tabIndex = 0;
+    tell('play');
+    game.focus();
+  };
+  const leave = () => {
+    root.classList.remove('playing');
+    game.tabIndex = -1;
+    // the button is hidden until the words have begun to come back, and a hidden one takes no focus
+    if (document.activeElement === game) requestAnimationFrame(() => requestAnimationFrame(() => go.focus({ preventScroll: true })));
+  };
+  addEventListener('message', (e) => {
+    if (!game || e.source !== game.contentWindow || e.origin !== location.origin || !e.data) return;
+    if (e.data.type === 'ready' && !ready) {
+      ready = true;
+      living.classList.add('on');
+      if (asked) play(); else if (!seen) tell('pause');
+    }
+    if (e.data.type === 'left') leave();
   });
-
-  // Thistle is the pointer here, so a click anywhere in the hero (but on a link or a button) makes Thistle hop and the
-  // lantern spark.
-  const hop = () => {
-    if (!reduce) {
-      thistleImg.animate([
-        { transform: 'none' },
-        { transform: 'translateY(-26px) scale(1.08, 0.94)', offset: 0.3 },
-        { transform: 'translateY(0) scale(0.96, 1.05)', offset: 0.6 },
-        { transform: 'none' },
-      ], { duration: 650, easing: 'cubic-bezier(0.2, 0.7, 0, 1)' });
-    }
-    const l = lantern();
-    const n = Math.min(18, MAX_SPARKS - sparks.length);
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * Math.PI * 2, s = 2 + Math.random() * 4;
-      sparks.push({ x: l.x, y: l.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2.5, life: 1, r: 10 + Math.random() * 12 });
-    }
-    wake();
-  };
-  hero.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('a, button')) return;
-    if (e.pointerType !== 'mouse') {
-      const r = hero.getBoundingClientRect();
-      target.x = e.clientX - r.left; target.y = e.clientY - r.top; lastMove = performance.now();
-    }
-    e.preventDefault(); // no text selection, no drag
-    hop();
+  // Without a script, or when the game can't start here, the button is a plain link to the game's own page.
+  go.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    if (ready) { play(); return; }
+    if (asked) { location.href = go.href; return; }
+    asked = true;
+    go.classList.add('waits');
+    open();
   });
-  thistle.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hop(); } });
-
-  new IntersectionObserver(([en]) => { visible = en.isIntersecting; wake(); }).observe(hero);
-  document.addEventListener('visibilitychange', wake);
-
-  const place = (now) => {
-    // Idle or touch: Thistle walks slowly around the harbour alone.
-    if (now - lastMove > (coarse ? 2500 : 5000)) {
-      const k = (now - t0) / 1000;
-      const cx = W < 800 ? 0.62 : 0.74, cy = W < 800 ? 0.79 : 0.72;
-      target.x = W * (cx - Math.cos(k * 0.31) * (W < 800 ? 0.18 : 0.08));
-      target.y = H * (cy + Math.sin(k * 0.53) * 0.03);
-    }
-    vel.x = vel.x * 0.72 + (target.x - pos.x) * 0.06;
-    vel.y = vel.y * 0.72 + (target.y - pos.y) * 0.06;
-    pos.x += vel.x; pos.y += vel.y;
-    const tilt = Math.max(-9, Math.min(9, vel.x * 0.5));
-    thistle.style.transform = `translate3d(${(pos.x - S / 2).toFixed(1)}px, ${(pos.y - S / 2).toFixed(1)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
-    const l = lantern();
-    const bx = l.x - R, by = l.y - R;
-    beam.style.transform = `translate3d(${bx.toFixed(1)}px, ${by.toFixed(1)}px, 0)`;
-    beamImg.style.transform = `translate3d(${(-bx).toFixed(1)}px, ${(-by).toFixed(1)}px, 0)`;
-    glow.style.transform = `translate3d(${(l.x - R * 1.1).toFixed(1)}px, ${(l.y - R * 1.1).toFixed(1)}px, 0)`;
-    glow.style.opacity = (0.9 + Math.sin(now / 90) * 0.06 + Math.sin(now / 37) * 0.04).toFixed(3);
-    return l;
-  };
-
-  const draw = (l, now) => {
-    const w = canvas.width, h = canvas.height;
-    const dt = Math.min(0.05, clock ? (now - clock) / 1000 : 0);
-    clock = now;
-    ctx.clearRect(0, 0, w, h);
-    if (fog.complete && fog.naturalWidth) {
-      for (const b of banks) {
-        if (!reduce) { b.x += b.v * dt; if (b.x > 1.05) b.x = -b.w - 0.05; }
-        const bw = Math.max(b.w * w, 260), bh = bw * fog.naturalHeight / fog.naturalWidth;
-        ctx.globalAlpha = b.a;
-        ctx.drawImage(fog, b.x * w, b.y * h, bw, bh);
-      }
-      ctx.globalAlpha = 1;
-      // The light keeps the fog away
-      const x = l.x * HALF, y = l.y * HALF, r = R * HALF * 1.05;
-      const hole = ctx.createRadialGradient(x, y, r * 0.15, x, y, r);
-      hole.addColorStop(0, 'rgba(0, 0, 0, 1)');
-      hole.addColorStop(0.55, 'rgba(0, 0, 0, 0.75)');
-      hole.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.fillStyle = hole;
-      ctx.fillRect(x - r, y - r, r * 2, r * 2);
-      ctx.globalCompositeOperation = 'source-over';
-    }
-    if (sparks.length) {
-      ctx.globalCompositeOperation = 'lighter';
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const p = sparks[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.07; p.vx *= 0.97; p.vy *= 0.985; p.life -= 0.022;
-        if (p.life <= 0) { sparks.splice(i, 1); continue; }
-        const s = p.r * (0.4 + p.life * 0.6) * HALF;
-        ctx.globalAlpha = p.life;
-        ctx.drawImage(spark, p.x * HALF - s / 2, p.y * HALF - s / 2, s, s);
-      }
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'source-over';
-    }
-  };
-
-  const frame = (now) => {
-    if (!visible || document.hidden) { running = false; return; }
-    draw(place(now), now);
-    requestAnimationFrame(frame);
-  };
-  // One loop at most, and none while the hero is off screen or the tab is hidden.
-  function wake() {
-    if (reduce) { const now = performance.now(); draw(place(now), now); return; }
-    if (running || !visible || document.hidden) return;
-    running = true;
-    requestAnimationFrame(frame);
+  hero.addEventListener('pointermove', () => { if (ready && hint) hint.classList.add('gone'); }, { passive: true });
+  new IntersectionObserver(([en]) => { seen = en.isIntersecting; if (ready) tell(seen ? 'resume' : 'pause'); }, { threshold: 0.05 }).observe(hero);
+  // Whoever asks for less motion, or for less data, keeps the still picture until the button is pressed.
+  if (!reduce && !(navigator.connection && navigator.connection.saveData)) {
+    const soon = () => (window.requestIdleCallback ? requestIdleCallback(open, { timeout: 1500 }) : setTimeout(open, 200));
+    if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true });
   }
-
-  addEventListener('resize', () => { size(); wake(); });
-  size();
-  wake();
 
   /* ---------- Three goes at one idea: each is a page of its own, loaded when its turn comes ---------- */
   const stage = document.querySelector('.stage');

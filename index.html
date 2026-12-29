@@ -28,7 +28,8 @@
   <link rel="manifest" href="favicons/manifest.json">
   <link rel="preload" href="fonts/bricolage-grotesque/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" as="image" href="images/game/harbour.webp">
+  <link rel="preload" as="image" href="images/game/postcard.webp" media="(min-width: 701px)">
+  <link rel="preload" as="image" href="images/game/postcard-tall.webp" media="(max-width: 700px)">
   <link rel="stylesheet" href="css/site.css">
   <script src="js/site.js" defer></script>
 </head>
@@ -48,14 +49,8 @@
 
   <main>
     <section class="hero" aria-labelledby="hero-title">
-      <div class="scene" aria-hidden="true">
-        <img class="layer dark" src="images/game/harbour.webp" alt="" width="2400" height="1350">
-        <div class="beam"><img class="layer lit" src="images/game/harbour.webp" alt="" width="2400" height="1350"></div>
-        <canvas></canvas>
-        <div class="glow"></div>
-      </div>
-      <div class="thistle" role="button" tabindex="0" aria-label="Thistle the hedgehog. Press to make Thistle hop.">
-        <div class="body"><img src="images/game/thistle.webp" alt="" width="560" height="560"></div>
+      <div class="living">
+        <picture><source media="(max-width: 700px)" srcset="images/game/postcard-tall.webp" width="1080" height="2340"><img src="images/game/postcard.webp" alt="Thistle the hedgehog lights a foggy harbour square with a lantern. Two cats watch the light." width="1920" height="1080" fetchpriority="high"></picture>
       </div>
       <div class="hero-shade"></div>
 
@@ -63,13 +58,13 @@
         <h1 id="hero-title" class="rise" style="--i:0">Find the fun first.</h1>
         <p class="lede rise" style="--i:1">Tell Onigiri Studio your idea and a rough version is in your hands about a minute later. Play it. Change it. Bin it and try a dafter one. When you hit the one you can’t put down, build your game around that.</p>
         <div class="cta rise" style="--i:2">
-          <a class="btn btn-warm" href="#play">Have a go</a>
+          <a class="btn btn-warm go" href="play/index.html">Have a go</a>
           <a class="btn" href="#download">Download the studio</a>
         </div>
       </div>
 
       <div class="wrap hero-foot">
-        <span class="hero-hint"><span class="ring"></span>Move to carry the lantern. Click to hop.</span>
+        <span class="hero-hint"><span class="ring"></span>Move about to shine the lantern.</span>
         <span class="hero-credit"><strong>Thistle and the Fog</strong>, made in Onigiri Studio</span>
       </div>
     </section>
