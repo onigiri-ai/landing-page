@@ -272,6 +272,35 @@
     }));
   });
 
+  /* ---------- Boxes to paint ---------- */
+  document.querySelectorAll('.wipe').forEach((wipe) => {
+    const pane = wipe.querySelector('.pane');
+    const input = wipe.querySelector('input');
+    let touched = false;
+    const show = (v) => { wipe.style.setProperty('--at', `${v}%`); input.value = v; };
+    const follow = (e) => { const r = pane.getBoundingClientRect(); show(Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100))); };
+    pane.addEventListener('pointerdown', (e) => { touched = true; pane.setPointerCapture(e.pointerId); pane.classList.add('held'); follow(e); });
+    pane.addEventListener('pointermove', (e) => { if (pane.classList.contains('held')) follow(e); });
+    for (const t of ['pointerup', 'pointercancel']) pane.addEventListener(t, () => pane.classList.remove('held'));
+    input.addEventListener('input', () => { touched = true; show(+input.value); });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // the first time it is seen the paint goes over the boxes once by itself
+    show(92);
+    const seen = new IntersectionObserver(([en]) => {
+      if (!en.isIntersecting) return;
+      seen.disconnect();
+      const from = performance.now() + 500;
+      const step = (now) => {
+        if (touched) return;
+        const t = Math.max(0, Math.min(1, (now - from) / 2200));
+        show(92 - 47 * (1 - (1 - t) ** 3));
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, { threshold: 0.45 });
+    seen.observe(pane);
+  });
+
   /* ---------- Scroll reveals ---------- */
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
   document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
