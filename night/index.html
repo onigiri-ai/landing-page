@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="robots" content="noindex" />
+    <title>Thistle and the Fog</title>
+    <style>:root{--bg:Canvas;--fg:CanvasText;--z-game:0;--z-hud:10;--z-splash:20}@font-face{font-family:Inter;src:url(fonts/inter-regular.woff2)format("woff2");font-weight:400;font-style:normal;font-display:swap}html{font-size:clamp(16px,2.6vmin,56px)}html,body{background:var(--bg);height:100%;color:var(--fg);margin:0;font-family:Inter,system-ui,sans-serif;line-height:1.3;overflow:hidden}#game{z-index:var(--z-game);position:absolute;inset:0}[hidden]{display:none!important}#game{touch-action:none}.overlay{z-index:var(--z-hud);pointer-events:none;inset:max(.65rem, env(safe-area-inset-top)) max(.75rem, env(safe-area-inset-right)) max(.65rem, env(safe-area-inset-bottom)) max(.75rem, env(safe-area-inset-left));position:absolute}.overlay button,.overlay input,.card{pointer-events:auto}button,.chip,.card{border:1px solid var(--panel-border);background:var(--panel);color:var(--fg);border-radius:.55rem}button{min-width:max(44px,2.4rem);min-height:max(44px,2.4rem);font:inherit;cursor:pointer;padding:0 .75rem}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent);font-weight:700}#fullscreen{position:absolute;top:0;right:0}#title-view{text-align:center}#title-name{color:var(--fg);text-shadow:0 .05em .25em var(--title-shade), 0 .1em .5em var(--title-shade);margin:.35em 0 0;font:500 clamp(2.2rem,6.3vw,5.5rem)/1.08 Georgia,serif}#start{white-space:nowrap;padding-inline:1.6rem;position:absolute;top:67%;left:47%;translate:-50% -50%}#keys{text-align:center;width:max-content;max-width:65vw;padding:.35rem .8rem;position:absolute;bottom:0;left:50%;translate:-50%}#stats{white-space:pre-line;line-height:1.8}#menus{background:var(--veil);pointer-events:auto;place-items:center;display:grid;inset:0}.card{text-align:center;box-sizing:border-box;gap:.5rem;width:min(17rem,87vw);max-height:88vh;padding:.8rem;display:grid;overflow:auto}.card h2{margin:.1rem 0;font-family:Georgia,serif;font-weight:500}.card label{align-items:center;gap:.5rem;padding:.2rem 0;display:flex}.card input{min-width:0;min-height:44px;accent-color:var(--accent);flex:1}#splash{background:var(--bg);z-index:var(--z-splash);place-items:center;transition:opacity .2s;display:grid;position:absolute;inset:0}#splash[hidden]{display:none}#splash p{opacity:.8;margin:0}#retry{min-height:max(44px,2.4rem);font:inherit;margin-top:.75rem;padding:0 1rem}@media (prefers-reduced-motion:reduce){#splash{transition:none}}</style>
+    <script type="module" crossorigin src="./assets/index-CyWLC97U.js"></script>
+  </head>
+  <body>
+    <div id="game"></div>
+    <div id="hud" class="overlay">
+      <section id="title-view">
+        <h1 id="title-name"></h1>
+        <button id="start" class="primary" data-test="start" type="button"></button>
+      </section>
+      <section id="night-view" hidden><div id="keys" class="chip"></div></section>
+      <button id="fullscreen" data-test="fullscreen" type="button" hidden>&#x26F6;</button>
+    </div>
+    <div id="menus" class="overlay" hidden>
+      <section class="card" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+        <h2 id="menu-title"></h2>
+        <div id="stats"></div>
+        <button id="restart" class="primary" data-test="restart" type="button"></button>
+        <button id="back" data-test="back" type="button"></button>
+        <label id="volume-row"><span id="volume-label"></span><input id="volume" data-test="volume" type="range" min="0" max="100" value="80" /></label>
+      </section>
+    </div>
+    <div id="splash" data-test="splash">
+      <div style="text-align:center">
+        <p id="splash-msg">Loading…</p>
+        <button id="retry" data-test="retry" type="button" hidden>Retry</button>
+      </div>
+    </div>
+    <script>
+      // T-06: the splash never hangs silently: 5 s "slow", 10 s "could not start" + Retry. gameReady clears the timers.
+      (function () {
+        var msg = document.getElementById('splash-msg'), retry = document.getElementById('retry');
+        var slow = setTimeout(function () { msg.textContent = 'Still loading. The connection may be slow.'; }, 5000);
+        var dead = setTimeout(function () { msg.textContent = 'The game could not start.'; retry.hidden = false; }, 10000);
+        retry.addEventListener('click', function () { location.reload(); });
+        window.__splash = { done: function () { clearTimeout(slow); clearTimeout(dead); document.getElementById('splash').hidden = true; } };
+      })();
+    </script>
+  </body>
+</html>

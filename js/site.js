@@ -1,4 +1,4 @@
-// onigiri.ai landing page: the lantern hero, the three goes you can play and the small touches. No libraries.
+// onigiri.ai landing page: the lantern hero, the four goes you can play and the small touches. No libraries.
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const coarse = matchMedia('(pointer: coarse)').matches;
@@ -68,41 +68,44 @@
     if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true });
   }
 
-  /* ---------- Three goes at one idea: each is a page of its own, loaded when its turn comes ---------- */
+  /* ---------- Four goes at one idea: each is a page of its own, loaded when its turn comes ---------- */
   const stage = document.querySelector('.stage');
   const screen = stage.querySelector('.screen');
   const sliders = stage.querySelector('.sliders');
   const caption = document.querySelector('.caption');
   const rounds = [...document.querySelectorAll('.round')];
-  // The finished game needs a screen of its own on a phone.
+  // A painted game needs a screen of its own on a phone.
   const small = () => coarse && innerWidth < 960;
   let frameEl = null, inView = false, wanted = false;
   const post = (m) => frameEl && frameEl.contentWindow.postMessage(m, '*');
   const focusIt = () => { if (frameEl) { frameEl.focus(); post({ type: 'focus' }); } };
 
+  const shut = (round) => {
+    const d = Object.assign(document.createElement('div'), { className: 'open' });
+    d.innerHTML = `<img src="${round.dataset.cover || 'images/game/first-go.webp'}" alt=""><button class="btn btn-warm" type="button">Play</button>`;
+    d.querySelector('button').addEventListener('click', () => load(round, true));
+    frameEl = null;
+    screen.replaceChildren(d);
+  };
+
   const load = (round, pressed) => {
-    const painted = round === rounds[2];
+    const cover = round.dataset.cover;
+    const painted = !!cover;
     stage.classList.toggle('painted', painted);
     stage.setAttribute('aria-labelledby', round.id);
     rounds.forEach((r) => { r.setAttribute('aria-selected', String(r === round)); r.tabIndex = r === round ? 0 : -1; });
-    // On a small screen the words of the go on show stand under the three buttons.
-    caption.replaceChildren(...[...round.querySelectorAll('.said, .cost')].map((x) => x.cloneNode(true)));
+    // On a small screen the words of the go on show stand under the buttons.
+    caption.replaceChildren(...[...round.querySelectorAll('.said')].map((x) => x.cloneNode(true)));
     sliders.replaceChildren();
     frameEl = null;
     if (painted && small()) {
       const a = Object.assign(document.createElement('a'), { className: 'open', href: round.dataset.src });
-      a.innerHTML = '<img src="images/game/play-1.webp" alt=""><span class="btn btn-warm">Play the game</span>';
+      a.innerHTML = `<img src="${cover}" alt=""><span class="btn btn-warm">Play</span>`;
       screen.replaceChildren(a);
       return;
     }
     // Whoever asks for less motion presses first: nothing plays by itself.
-    if (reduce && !pressed) {
-      const d = Object.assign(document.createElement('div'), { className: 'open' });
-      d.innerHTML = `<img src="${painted ? 'images/game/play-1.webp' : 'images/game/first-go.webp'}" alt=""><button class="btn btn-warm" type="button">Play</button>`;
-      d.querySelector('button').addEventListener('click', () => load(round, true));
-      screen.replaceChildren(d);
-      return;
-    }
+    if (reduce && !pressed) { shut(round); return; }
     const f = Object.assign(document.createElement('iframe'), { src: round.dataset.src, title: round.dataset.title, allow: 'autoplay; fullscreen; gamepad' });
     f.addEventListener('load', () => { f.classList.add('on'); if (pressed) focusIt(); });
     frameEl = f;
@@ -122,6 +125,9 @@
   new IntersectionObserver(([en]) => {
     inView = en.isIntersecting;
     if (inView && !wanted) { wanted = true; load(rounds[0], false); return; }
+    // The painted night has no pause of its own: scrolled away it closes, and Play opens it again.
+    const shown = rounds.find((r) => r.getAttribute('aria-selected') === 'true');
+    if (!inView && frameEl && shown && 'closes' in shown.dataset) { shut(shown); return; }
     post({ type: inView ? 'resume' : 'pause' });
     if (!inView && frameEl) {
       try {

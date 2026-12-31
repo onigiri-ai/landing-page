@@ -73,24 +73,25 @@
       <div class="wrap">
         <div class="section-head reveal">
           <h2 id="play-title">Here’s one we made earlier</h2>
-          <p>Two rough goes and the game they turned into. You can play all three.</p>
+          <p>One idea, from a rough go to the whole game. You can play all four.</p>
         </div>
         <div class="goes-grid reveal">
-          <div class="rounds" role="tablist" aria-label="Three goes at one idea">
-            <button class="round" role="tab" type="button" id="go-1" aria-controls="stage" aria-selected="true" data-src="sketch/first.html" data-title="The first go">
-              <span class="name">First go</span>
-              <span class="said">“A small hedgehog is the night watch of a harbour town. The fog is coming in and all the street lamps are out. The town cats love the light. If I leave the lantern lit too long they wake up and chase it, so I shut it to sneak past.”</span>
-              <span class="cost">In our hands 31 seconds later, for 3 cents.</span>
+          <div class="rounds" role="tablist" aria-label="Four goes at one idea">
+            <button class="round" role="tab" type="button" id="go-1" aria-controls="stage" aria-selected="true" data-src="sketch/first.html" data-title="A rough go">
+              <span class="name">A rough go</span>
+              <span class="said">“A small hedgehog is the night watch of a harbour town. The town cats love the light. If I leave the lantern lit too long they wake up and chase it, so I shut it to sneak past.”</span>
             </button>
-            <button class="round" role="tab" type="button" id="go-2" aria-controls="stage" aria-selected="false" data-src="sketch/second.html" data-title="The second go">
-              <span class="name">Second go</span>
-              <span class="said">“Put houses in it so I walk through lanes and can hide round a corner, let the fog roll in from the left and make a cat run at the light when it wakes.”</span>
-              <span class="cost">Another 31 seconds, another 3 cents.</span>
+            <button class="round" role="tab" type="button" id="go-2" aria-controls="stage" aria-selected="false" data-src="sketch/second.html" data-title="Another rough go">
+              <span class="name">Another rough go</span>
+              <span class="said">“Make it night. The fog is thick stuff and my lantern’s beam cuts a road through it. The cats chase the bright spot at the end of the beam, so I can lead one to a lamp and it curls up there and guards it.”</span>
             </button>
-            <button class="round" role="tab" type="button" id="go-3" aria-controls="stage" aria-selected="false" data-src="play/index.html" data-title="Thistle and the Fog">
+            <button class="round" role="tab" type="button" id="go-3" aria-controls="stage" aria-selected="false" data-src="night/index.html" data-closes data-title="One painted night" data-cover="images/game/night.webp">
+              <span class="name">One painted night</span>
+              <span class="said">Leading a cat about with a beam of light was the fun. So here’s one night of just that, with real streets and a real cat.</span>
+            </button>
+            <button class="round" role="tab" type="button" id="go-4" aria-controls="stage" aria-selected="false" data-src="play/index.html" data-title="Thistle and the Fog" data-cover="images/game/play-1.webp">
               <span class="name">The game</span>
-              <span class="said">Slipping round a dark corner with a cat on your tail. That was the fun, so that’s what we built on.</span>
-              <span class="cost">First version in 18 minutes for $8.84. This is version 76, six days and about $270 later.</span>
+              <span class="said">Six nights, a whole harbour to keep lit and something very big in the fog.</span>
             </button>
           </div>
           <div class="caption" aria-hidden="true"></div>
@@ -107,7 +108,7 @@
 
     <section class="block why">
       <div class="wrap">
-        <p class="reveal">You know how it goes. Months on the art, the menus and the save files. Then a friend has a go, hands it back and says “yeah, nice”.</p>
+        <p class="reveal">You know how it goes. Months on the art, the narrative and the code. Then a friend has a go, hands it back and says “yeah, nice”.</p>
         <p class="reveal turn">So start with the fun. If it’s good as a handful of circles and boxes, it’s good. If it isn’t, you’ve lost a minute. Try the next one.</p>
       </div>
     </section>
@@ -152,7 +153,7 @@
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="1.6" width="12" height="20.8" rx="3"/><path d="M10.4 4.4h3.2"/></svg>iPhone</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c3 3 4.2 6.4 4.2 10S15 19 12 22c-3-3-4.2-6.4-4.2-10S9 5 12 2z"/></svg>Web</li>
         </ul>
-        <p class="reveal">One game, six places to play it. The web version is for friends who won’t install anything. You need a Mac with Xcode to make the iPhone one.</p>
+        <p class="reveal">One game, six places to play it.</p>
       </div>
     </section>
 
@@ -161,7 +162,7 @@
         <h2 id="questions-title" class="reveal">Fair questions</h2>
         <dl class="reveal">
           <div><dt>Do I have to code?</dt><dd>No. Say what you want and play what comes back. If you do code, it’s all in a normal folder, so open it in your editor and dig in.</dd></div>
-          <div><dt>What will it cost me?</dt><dd>You pay Anthropic, OpenAI or Google for what you use. A rough go is usually 2 to 25 cents. You see an estimate before the big build starts.</dd></div>
+          <div><dt>What will it cost me?</dt><dd>You pay Anthropic, OpenAI or Google for what you use. A rough go is usually 2 to 40 cents. You see an estimate before the big build starts.</dd></div>
           <div><dt>What sort of games?</dt><dd>2D ones, seen from the side, from above or at a slant. For phones, tablets and computers, with touch, keys, a mouse or a controller.</dd></div>
         </dl>
       </div>
@@ -176,7 +177,7 @@
           <li><a class="btn" data-os="windows" href="https://github.com/onigiri-ai/onigiri.ai/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#logo-windows"/></svg>Windows</a><span>64-bit</span></li>
           <li><a class="btn" data-os="linux" href="https://github.com/onigiri-ai/onigiri.ai/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#logo-linux"/></svg>Linux</a><span>64-bit</span></li>
         </ul>
-        <p class="fine">Version 0.17.8. <a href="https://github.com/onigiri-ai/onigiri.ai/releases">See what’s new</a></p>
+        <p class="fine">Version 27.1.1. <a href="https://github.com/onigiri-ai/onigiri.ai/releases">See what’s new</a></p>
       </div>
     </section>
   </main>
@@ -191,7 +192,7 @@
         <a href="privacy_policy.html">Privacy Policy</a>
         <a href="terms_of_service.html">Terms of Service</a>
       </nav>
-      <p>&copy; 2026 Lantern Labs Pte. Ltd. UEN 202117064E</p>
+      <p>&copy; 2027 Lantern Labs Pte. Ltd. UEN 202117064E</p>
     </div>
   </footer>
 

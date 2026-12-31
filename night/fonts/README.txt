@@ -1,0 +1,1 @@
+Self-hosted OFL woff2 fonts live here, each with <font>.woff2.LICENSE.txt beside it (pq-05): inter-regular.woff2 is the template's UI face (index.html @font-face, system-ui as the fallback). This README is documentation, never an asset row.

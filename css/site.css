@@ -138,7 +138,7 @@ a { color: var(--accent); text-decoration: none; }
   font-family: var(--display); font-weight: 700; font-size: clamp(60px, 10vw, 150px); line-height: 0.9; letter-spacing: -0.045em;
   text-shadow: 0 2px 40px rgba(0, 0, 0, 0.5);
 }
-.hero .lede { margin: 26px 0 0; max-width: 34em; color: rgba(236, 238, 242, 0.82); font-size: clamp(17px, 1.6vw, 20px); line-height: 1.55; text-shadow: 0 1px 20px rgba(0, 0, 0, 0.6); }
+.hero .lede { margin: 26px 0 0; max-width: 27em; color: rgba(236, 238, 242, 0.82); font-size: clamp(17px, 1.6vw, 20px); line-height: 1.55; text-shadow: 0 1px 20px rgba(0, 0, 0, 0.6); }
 .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 36px; }
 .hero-foot {
   position: absolute; left: 0; right: 0; bottom: 26px; z-index: 3; pointer-events: none;
@@ -171,7 +171,7 @@ h3 { margin: 0; font-family: var(--display); font-weight: 650; font-size: 24px; 
 .reveal { opacity: 0; transform: translateY(28px); transition: opacity 900ms var(--ease), transform 900ms var(--ease); transition-delay: calc(var(--d, 0) * 90ms); }
 .reveal.in { opacity: 1; transform: none; }
 
-/* ---------- Three goes at one idea, all playable ---------- */
+/* ---------- Four goes at one idea, all playable ---------- */
 section.goes { padding-top: 64px; }
 .goes-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); gap: 32px; align-items: start; }
 .rounds { display: grid; gap: 6px; }
@@ -183,8 +183,6 @@ section.goes { padding-top: 64px; }
 .round:hover { background: rgba(255, 255, 255, 0.035); color: var(--fg); }
 .round[aria-selected='true'] { background: var(--bg-raised); border-color: rgba(255, 180, 94, 0.45); color: var(--fg); }
 .round .name { font-family: var(--display); font-weight: 700; font-size: 22px; letter-spacing: -0.02em; line-height: 1.1; color: var(--fg); }
-.round .cost { color: var(--lantern); font-size: 14px; }
-.round:not([aria-selected='true']) .cost { color: var(--fg-dim); }
 .screen { position: relative; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #f2e9da; border: 1px solid var(--line-strong); box-shadow: 0 50px 120px -30px rgba(0, 0, 0, 0.8), 0 0 120px -40px rgba(255, 170, 80, 0.3); transition: background 500ms; }
 .stage.painted .screen { background: #0a1222; }
 .screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity 500ms var(--ease); }
@@ -194,21 +192,20 @@ section.goes { padding-top: 64px; }
 .under { min-height: 104px; margin-top: 18px; }
 .under p { margin: 0; color: var(--fg-muted); font-size: 15px; }
 .stage.painted .tune, .turn-it { display: none; }
-.sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 24px; margin-top: 10px; }
+.sliders { display: grid; align-items: end; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 24px; margin-top: 10px; }
 .sliders label { display: grid; grid-template-columns: 1fr auto; font-size: 14px; }
 .sliders output { color: var(--fg-muted); font-variant-numeric: tabular-nums; }
 .sliders input { grid-column: 1 / -1; width: 100%; height: 30px; margin: 0; accent-color: var(--lantern); }
 .caption { display: none; }
 @media (max-width: 960px) {
   .goes-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .rounds { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .rounds { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .round { padding: 13px 6px; border-color: var(--line); border-radius: 12px; text-align: center; }
   .round .name { font-size: 17px; }
-  .round .said, .round .cost { display: none; }
+  .round .said { display: none; }
   .caption { display: grid; gap: 8px; min-height: 9.6em; align-content: start; font-size: 16px; line-height: 1.5; }
-  .caption .cost { color: var(--lantern); font-size: 15px; }
 }
-@media (min-width: 640px) and (max-width: 960px) { .caption { min-height: 6.6em; } }
+@media (min-width: 640px) and (max-width: 960px) { .rounds { grid-template-columns: repeat(4, minmax(0, 1fr)); } .caption { min-height: 6.6em; } }
 @media (pointer: coarse) { .under { min-height: 0; } }
 @media (pointer: coarse) and (max-width: 959px) { .stage.painted .turn-it { display: block; } }
 

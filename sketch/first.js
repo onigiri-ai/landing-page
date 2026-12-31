@@ -1,6 +1,6 @@
 // The first go at "Thistle and the Fog", as Onigiri Studio made it. Only the lines around it were added so it runs on this page.
 globalThis.__page = {"id":"first","mode":"play","screen":{"w":18,"h":10},"seed":7,"values":{"wake":1.5,"glow":3.5,"wick":0.75},"view":"three-quarter"};
-globalThis.__make = function (Math, kit, emit, screen, $g, window, self, globalThis, document, location, parent, top, opener, frames, history, navigator, postMessage, open, fetch, XMLHttpRequest, WebSocket, EventSource, Worker, SharedWorker, RTCPeerConnection, localStorage, sessionStorage, indexedDB, caches, alert, prompt, confirm) {
+globalThis.__make = function (Math, kit, emit, screen, $g, status, window, self, globalThis, document, location, parent, top, opener, frames, history, navigator, postMessage, open, fetch, XMLHttpRequest, WebSocket, EventSource, Worker, SharedWorker, RTCPeerConnection, localStorage, sessionStorage, indexedDB, caches, alert, prompt, confirm) {
 "use strict"; return (() => {
 // Play: Light five lamps in order and shut your lantern before the cats give chase.
 // Place: Five lamps zigzag across a lane 16 blocks wide, with a cat beside each.
